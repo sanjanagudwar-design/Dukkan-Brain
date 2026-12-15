@@ -7,6 +7,7 @@ export const EMPTY_STORE = {
   invoices: [],
   orders: [],
   customers: [],
+  udhaari: [],
 };
 
 export function loadStore() {
@@ -19,6 +20,7 @@ export function loadStore() {
       invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+      udhaari: Array.isArray(parsed.udhaari) ? parsed.udhaari : [],
     };
   } catch {
     return EMPTY_STORE;
@@ -122,11 +124,11 @@ export function createDemoStore() {
     },
     {
       id: createId('CST'),
-      name: 'Amit Patel',
+      name: 'Sneha Joshi',
       phone: '+91 97654 88990',
-      email: 'amit.patel@example.com',
+      email: 'sneha.joshi@example.com',
       address: 'Shivaji Nagar, Pune',
-      notes: 'Wholesale dairy & oil orders',
+      notes: 'Monthly udhaari account',
     },
   ];
 
@@ -168,7 +170,7 @@ export function createDemoStore() {
     {
       id: createId('ORD'),
       orderNumber: 'ORD-1003',
-      customerName: 'Amit Patel',
+      customerName: 'Sneha Joshi',
       items: [{ productId: products[4].id, name: products[4].name, qty: 10, price: 120 }],
       taxRate: 5,
       discount: 50,
@@ -190,7 +192,7 @@ export function createDemoStore() {
       taxAmount: 47,
       total: 977,
       paymentMethod: 'Card',
-      status: 'Completed',
+      status: 'Processing',
       createdAt: daysAgo(5),
     },
   ];
@@ -217,7 +219,7 @@ export function createDemoStore() {
     {
       id: createId('INV'),
       invoiceNumber: 'INV-2026-002',
-      customerName: 'Amit Patel',
+      customerName: 'Sneha Joshi',
       phone: '+91 97654 88990',
       address: 'Shivaji Nagar, Pune',
       items: [{ name: 'Basmati Rice Premium (10kg)', qty: 10, price: 120 }],
@@ -231,7 +233,40 @@ export function createDemoStore() {
     },
   ];
 
-  return { products, invoices, orders, customers };
+  const udhaari = [
+    {
+      id: createId('UDH'),
+      customerName: 'Sneha Joshi',
+      phone: '+91 97654 88990',
+      amount: 1150,
+      dueDate: daysAgo(2).slice(0, 10),
+      notes: 'Monthly kirana groceries',
+      status: 'Pending',
+      createdAt: daysAgo(4),
+    },
+    {
+      id: createId('UDH'),
+      customerName: 'Pooja Singh',
+      phone: '+91 98111 22334',
+      amount: 550,
+      dueDate: daysAgo(1).slice(0, 10),
+      notes: 'Dairy & oil balance',
+      status: 'Pending',
+      createdAt: daysAgo(2),
+    },
+    {
+      id: createId('UDH'),
+      customerName: 'Rajesh Sharma',
+      phone: '+91 98765 43210',
+      amount: 800,
+      dueDate: daysAgo(6).slice(0, 10),
+      notes: 'Paid via UPI',
+      status: 'Settled',
+      createdAt: daysAgo(7),
+    },
+  ];
+
+  return { products, invoices, orders, customers, udhaari };
 }
 
 export function getStoreMetrics(store) {
@@ -271,6 +306,23 @@ export function getStoreMetrics(store) {
   const pendingInvoices = store.invoices.filter((inv) => inv.status === 'Pending');
   const pendingAmount = pendingInvoices.reduce((s, i) => s + (Number(i.total) || 0), 0);
 
+  const udhaariList = store.udhaari || [];
+  const pendingUdhaari = udhaariList.filter((u) => u.status !== 'Settled');
+  const pendingUdhaariAmount = pendingUdhaari.reduce(
+    (s, u) => s + (Number(u.amount) || 0),
+    0
+  );
+
+  const statusCountsMap = new Map();
+  for (const order of store.orders) {
+    const key = order.status || 'Pending';
+    statusCountsMap.set(key, (statusCountsMap.get(key) || 0) + 1);
+  }
+  const orderStatusBreakdown = [...statusCountsMap.entries()].map(([name, value]) => ({
+    name,
+    value,
+  }));
+
   return {
     activeOrders,
     todayOrders,
@@ -283,6 +335,9 @@ export function getStoreMetrics(store) {
     topProducts,
     pendingInvoices,
     pendingAmount,
+    pendingUdhaari,
+    pendingUdhaariAmount,
+    orderStatusBreakdown,
   };
 }
 
@@ -293,7 +348,7 @@ export function generateBusinessPredictions(store) {
   if (store.products.length === 0 && store.orders.length === 0) {
     return [
       'No inventory or sales history recorded yet. Add products and create your first order to unlock demand forecasts.',
-      'Tip: Click "Load Sample Data" on the Dashboard to preview 7-day & 30-day revenue trends and stock alerts.',
+      'Tip: Click "Load Sample Data" on the Dashboard to preview 7-day & 30-day revenue trends, Udhaari ledger, and stock alerts.',
     ];
   }
 
@@ -313,6 +368,12 @@ export function generateBusinessPredictions(store) {
     const best = m.topProducts[0];
     insights.push(
       `Top Performer: "${best.name}" leads with ${best.qty} units sold (${formatINR(best.revenue)}). Consider bundling or keeping a 20% safety buffer.`
+    );
+  }
+
+  if (m.pendingUdhaari.length > 0) {
+    insights.push(
+      `Udhaari Recovery: ${formatINR(m.pendingUdhaariAmount)} is pending across ${m.pendingUdhaari.length} customer khata entry(ies). Following up with top balances improves cashflow.`
     );
   }
 

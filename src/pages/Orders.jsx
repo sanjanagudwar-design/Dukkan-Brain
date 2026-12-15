@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ShoppingCart, Plus, Search, Trash2 } from 'lucide-react';
 import Modal from '../components/Modal';
 import { calculateDocumentTotals, createId, formatDisplayDate, formatINR } from '../lib/format';
@@ -18,6 +18,7 @@ export default function Orders({
   orders,
   products,
   customers,
+  openModalSignal,
   onCreateOrder,
   onUpdateStatus,
   onDeleteOrder,
@@ -31,6 +32,27 @@ export default function Orders({
   const [taxRate, setTaxRate] = useState(18);
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('Cash');
+
+  useEffect(() => {
+    if (openModalSignal > 0) {
+      const first = products[0];
+      setCustomerName('');
+      setItems([
+        first
+          ? {
+              productId: first.id,
+              name: first.name,
+              qty: 1,
+              price: first.sellingPrice,
+            }
+          : { productId: '', name: '', qty: 1, price: 0 },
+      ]);
+      setTaxRate(18);
+      setDiscount(0);
+      setPaymentMethod('Cash');
+      setModalOpen(true);
+    }
+  }, [openModalSignal, products]);
 
   const filtered = orders.filter((order) => {
     const matchesStatus =

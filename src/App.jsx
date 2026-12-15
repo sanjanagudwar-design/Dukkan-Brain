@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Menu, Brain } from 'lucide-react';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
 import VoiceAssistant from './components/VoiceAssistant';
+import QuickActions from './components/QuickActions';
 import LoadingScreen from './components/LoadingScreen';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
@@ -10,6 +11,7 @@ import Inventory from './pages/Inventory';
 import Billing from './pages/Billing';
 import Orders from './pages/Orders';
 import Customers from './pages/Customers';
+import Udhaari from './pages/Udhaari';
 import Analytics from './pages/Analytics';
 import {
   EMPTY_STORE,
@@ -45,6 +47,13 @@ export default function App() {
   const [pendingRoute, setPendingRoute] = useState('dashboard');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [modalSignals, setModalSignals] = useState({
+    inventory: 0,
+    billing: 0,
+    orders: 0,
+    customers: 0,
+    udhaari: 0,
+  });
 
   useEffect(() => {
     const timer = setTimeout(() => setBooting(false), 850);
@@ -76,6 +85,14 @@ export default function App() {
     const targetHash = nextRoute === 'home' ? '#/' : `#/${nextRoute}`;
     window.location.hash = targetHash;
     setRoute(nextRoute);
+  };
+
+  const handleQuickAction = (pageId) => {
+    navigate(pageId);
+    setModalSignals((prev) => ({
+      ...prev,
+      [pageId]: (prev[pageId] || 0) + 1,
+    }));
   };
 
   const handleOpenApp = () => {
@@ -236,6 +253,31 @@ export default function App() {
     }));
   };
 
+  const handleCreateUdhaari = (entry) => {
+    setStore((prev) => ({
+      ...prev,
+      udhaari: [entry, ...(prev.udhaari || [])],
+    }));
+  };
+
+  const handleToggleUdhaariStatus = (entryId) => {
+    setStore((prev) => ({
+      ...prev,
+      udhaari: (prev.udhaari || []).map((u) =>
+        u.id === entryId
+          ? { ...u, status: u.status === 'Settled' ? 'Pending' : 'Settled' }
+          : u
+      ),
+    }));
+  };
+
+  const handleDeleteUdhaari = (entryId) => {
+    setStore((prev) => ({
+      ...prev,
+      udhaari: (prev.udhaari || []).filter((u) => u.id !== entryId),
+    }));
+  };
+
   return (
     <div className="flex min-h-screen bg-[#fafafa] text-zinc-950">
       <Sidebar
@@ -284,6 +326,7 @@ export default function App() {
           {route === 'inventory' && (
             <Inventory
               products={store.products}
+              openModalSignal={modalSignals.inventory}
               onSaveProduct={handleSaveProduct}
               onUpdateStock={handleUpdateStock}
               onDeleteProduct={handleDeleteProduct}
@@ -292,6 +335,7 @@ export default function App() {
           {route === 'billing' && (
             <Billing
               invoices={store.invoices}
+              openModalSignal={modalSignals.billing}
               onCreateInvoice={handleCreateInvoice}
               onToggleStatus={handleToggleInvoiceStatus}
               onDeleteInvoice={handleDeleteInvoice}
@@ -302,6 +346,7 @@ export default function App() {
               orders={store.orders}
               products={store.products}
               customers={store.customers}
+              openModalSignal={modalSignals.orders}
               onCreateOrder={handleCreateOrder}
               onUpdateStatus={handleUpdateOrderStatus}
               onDeleteOrder={handleDeleteOrder}
@@ -311,14 +356,26 @@ export default function App() {
             <Customers
               customers={store.customers}
               orders={store.orders}
+              openModalSignal={modalSignals.customers}
               onSaveCustomer={handleSaveCustomer}
               onDeleteCustomer={handleDeleteCustomer}
+            />
+          )}
+          {route === 'udhaari' && (
+            <Udhaari
+              udhaari={store.udhaari || []}
+              customers={store.customers}
+              openModalSignal={modalSignals.udhaari}
+              onCreateUdhaari={handleCreateUdhaari}
+              onToggleStatus={handleToggleUdhaariStatus}
+              onDeleteUdhaari={handleDeleteUdhaari}
             />
           )}
           {route === 'analytics' && <Analytics store={store} />}
         </main>
       </div>
 
+      <QuickActions onTriggerAction={handleQuickAction} />
       <VoiceAssistant store={store} onNavigate={navigate} />
     </div>
   );

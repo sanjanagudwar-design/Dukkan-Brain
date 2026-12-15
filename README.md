@@ -13,8 +13,9 @@ A kinetic, intelligent operating system for small businesses that digitizes inve
 - **Billing:** Paid/Pending/Total summary cards, dynamic multi-item GST invoice builder with discount calculation, status toggling, and printable invoice view.
 - **Orders:** Order creation with customer autocomplete, inventory-linked product selection (auto-deducting stock), payment methods (`Cash`, `UPI`, `Card`, `Credit`), and status tracking.
 - **Customers:** Searchable customer directory with contact details, notes, and computed order count & total spend.
+- **Udhaari (Khata):** Credit ledger tracking pending & settled customer balances, due dates, and one-click settlement.
 - **Analytics:** Total revenue, average order value, fulfillment completion rate, 30-day sales chart, top-selling products, and on-demand **AI Predictions**.
-- **Voice + Text Assistant:** Floating `AI` assistant supporting browser speech input and text queries for revenue, low stock, pending invoices, summaries, and quick navigation.
+- **Quick Actions (`+` Speed Dial) & Voice Assistant:** Floating `+` quick-create buttons for Udhaari, Customer, Order, Bill, and Inventory, plus a floating `AI` assistant supporting speech and text commands.
 
 ---
 
@@ -32,6 +33,7 @@ A kinetic, intelligent operating system for small businesses that digitizes inve
     ├── components/
     │   ├── LoadingScreen.jsx      # Initial branded splash/loader screen
     │   ├── Modal.jsx              # Accessible dialog modal
+    │   ├── QuickActions.jsx       # Floating + quick-create speed dial menu
     │   ├── Sidebar.jsx            # Collapsible dark sidebar navigation
     │   └── VoiceAssistant.jsx     # Floating Voice + Text AI assistant
     ├── lib/
@@ -41,11 +43,12 @@ A kinetic, intelligent operating system for small businesses that digitizes inve
         ├── Analytics.jsx          # 30-day sales chart, top products & AI predictions
         ├── Billing.jsx            # GST invoicing & printable receipts
         ├── Customers.jsx          # Customer directory & spend stats
-        ├── Dashboard.jsx          # KPI overview & 7-day revenue chart
+        ├── Dashboard.jsx          # KPI overview, Order Status donut & Udhaari alerts
         ├── Inventory.jsx          # Product CRUD & low-stock alerts
         ├── LandingPage.jsx        # Public Dukan.Brain front/landing page
         ├── LoginPage.jsx          # Welcome to Dukan Brain sign-in / sign-up page
-        └── Orders.jsx             # Order management & stock deduction
+        ├── Orders.jsx             # Order management & stock deduction
+        └── Udhaari.jsx            # Customer credit (khata) ledger
 ```
 
 ---

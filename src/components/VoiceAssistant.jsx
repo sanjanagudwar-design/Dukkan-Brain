@@ -33,9 +33,20 @@ function interpretCommand(rawText, store, onNavigate) {
     onNavigate('customers');
     return 'Opened Customers.';
   }
+  if (/(open|go to|show)\s+(udhaari|udhar|khata|credit)/.test(text)) {
+    onNavigate('udhaari');
+    return 'Opened Udhaari.';
+  }
   if (/(open|go to|show)\s+(analytics|reports|insights)/.test(text)) {
     onNavigate('analytics');
     return 'Opened Analytics.';
+  }
+
+  if (/(udhaari|udhar|khata|credit)/.test(text)) {
+    if (m.pendingUdhaari.length === 0) {
+      return 'There is no pending udhaari right now.';
+    }
+    return `Pending Udhaari: ${formatINR(m.pendingUdhaariAmount)} across ${m.pendingUdhaari.length} customer(s).`;
   }
 
   if (/(today|aaj|bikri|revenue|sales|kamai)/.test(text)) {

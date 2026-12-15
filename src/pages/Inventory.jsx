@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Package, Plus, Search, Pencil, Trash2, AlertTriangle } from 'lucide-react';
 import Modal from '../components/Modal';
 import { createId, formatINR } from '../lib/format';
@@ -17,11 +17,25 @@ const EMPTY_FORM = {
   description: '',
 };
 
-export default function Inventory({ products, onSaveProduct, onUpdateStock, onDeleteProduct }) {
+export default function Inventory({
+  products,
+  openModalSignal,
+  onSaveProduct,
+  onUpdateStock,
+  onDeleteProduct,
+}) {
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+
+  useEffect(() => {
+    if (openModalSignal > 0) {
+      setEditingId(null);
+      setForm(EMPTY_FORM);
+      setModalOpen(true);
+    }
+  }, [openModalSignal]);
 
   const filtered = products.filter((p) => {
     const q = query.trim().toLowerCase();

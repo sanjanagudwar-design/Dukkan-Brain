@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Users, Plus, Search, Pencil, Trash2, Phone, Mail, MapPin } from 'lucide-react';
 import Modal from '../components/Modal';
 import { createId, formatINR } from '../lib/format';
@@ -11,11 +11,25 @@ const EMPTY_CUSTOMER = {
   notes: '',
 };
 
-export default function Customers({ customers, orders, onSaveCustomer, onDeleteCustomer }) {
+export default function Customers({
+  customers,
+  orders,
+  openModalSignal,
+  onSaveCustomer,
+  onDeleteCustomer,
+}) {
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_CUSTOMER);
+
+  useEffect(() => {
+    if (openModalSignal > 0) {
+      setEditingId(null);
+      setForm(EMPTY_CUSTOMER);
+      setModalOpen(true);
+    }
+  }, [openModalSignal]);
 
   const filtered = customers.filter((c) => {
     const q = query.trim().toLowerCase();

@@ -6,6 +6,7 @@ import {
   ShoppingCart,
   Users,
   BarChart3,
+  CreditCard,
   ChevronLeft,
   ChevronRight,
   LogOut,
@@ -18,6 +19,7 @@ export const NAV_ITEMS = [
   { id: 'billing', label: 'Billing', icon: FileText },
   { id: 'orders', label: 'Orders', icon: ShoppingCart },
   { id: 'customers', label: 'Customers', icon: Users },
+  { id: 'udhaari', label: 'Udhaari', icon: CreditCard },
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
 ];
 

@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FileText, Plus, Search, Trash2, Printer, CheckCircle2, Clock } from 'lucide-react';
 import Modal from '../components/Modal';
 import { calculateDocumentTotals, createId, formatDisplayDate, formatINR } from '../lib/format';
 
 const EMPTY_ITEM = { name: '', qty: 1, price: 0 };
 
-export default function Billing({ invoices, onCreateInvoice, onToggleStatus, onDeleteInvoice }) {
+export default function Billing({
+  invoices,
+  openModalSignal,
+  onCreateInvoice,
+  onToggleStatus,
+  onDeleteInvoice,
+}) {
   const [query, setQuery] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
   const [previewInvoice, setPreviewInvoice] = useState(null);
@@ -16,6 +22,18 @@ export default function Billing({ invoices, onCreateInvoice, onToggleStatus, onD
   const [items, setItems] = useState([{ ...EMPTY_ITEM }]);
   const [gstRate, setGstRate] = useState(18);
   const [discount, setDiscount] = useState(0);
+
+  useEffect(() => {
+    if (openModalSignal > 0) {
+      setCustomerName('');
+      setPhone('');
+      setAddress('');
+      setItems([{ ...EMPTY_ITEM }]);
+      setGstRate(18);
+      setDiscount(0);
+      setModalOpen(true);
+    }
+  }, [openModalSignal]);
 
   const totalInvoiced = invoices.reduce((s, i) => s + (Number(i.total) || 0), 0);
   const totalPaid = invoices
