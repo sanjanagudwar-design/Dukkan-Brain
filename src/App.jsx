@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { Menu, Brain } from 'lucide-react';
 import Sidebar, { NAV_ITEMS } from './components/Sidebar';
 import VoiceAssistant from './components/VoiceAssistant';
+import LoadingScreen from './components/LoadingScreen';
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
 import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Billing from './pages/Billing';
 import Orders from './pages/Orders';
 import Customers from './pages/Customers';
 import Analytics from './pages/Analytics';
-import LoginPreview from './pages/LoginPreview';
 import {
   EMPTY_STORE,
   createDemoStore,
@@ -16,41 +18,116 @@ import {
   saveStore,
 } from './lib/store';
 
+const AUTH_KEY = 'dukaan_brain_session_v1';
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 function getRouteFromHash() {
   const clean = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (!clean || clean === 'home') return 'home';
+  if (clean === 'login') return 'login';
   const valid = NAV_ITEMS.some((item) => item.id === clean);
-  return valid ? clean : 'dashboard';
+  return valid ? clean : 'home';
 }
 
 export default function App() {
+  const [booting, setBooting] = useState(true);
+  const [session, setSession] = useState(() => loadSession());
   const [store, setStore] = useState(() => loadStore());
-  const [activePage, setActivePage] = useState(() => getRouteFromHash());
+  const [route, setRoute] = useState(() => getRouteFromHash());
+  const [pendingRoute, setPendingRoute] = useState('dashboard');
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [loggedOut, setLoggedOut] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setBooting(false), 850);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     saveStore(store);
   }, [store]);
 
   useEffect(() => {
-    const onHashChange = () => setActivePage(getRouteFromHash());
+    const onHashChange = () => setRoute(getRouteFromHash());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   useEffect(() => {
-    const current = NAV_ITEMS.find((n) => n.id === activePage);
-    document.title = current ? `${current.label} | Dukan Brain` : 'Dukan Brain';
-  }, [activePage]);
+    if (route === 'home') {
+      document.title = 'Dukan Brain';
+    } else if (route === 'login') {
+      document.title = 'Sign In | Dukan Brain';
+    } else {
+      const current = NAV_ITEMS.find((n) => n.id === route);
+      document.title = current ? `${current.label} | Dukan Brain` : 'Dukan Brain';
+    }
+  }, [route]);
 
-  const navigate = (pageId) => {
-    window.location.hash = `#/${pageId}`;
-    setActivePage(pageId);
+  const navigate = (nextRoute) => {
+    const targetHash = nextRoute === 'home' ? '#/' : `#/${nextRoute}`;
+    window.location.hash = targetHash;
+    setRoute(nextRoute);
   };
 
-  if (loggedOut) {
-    return <LoginPreview onSignIn={() => setLoggedOut(false)} />;
+  const handleOpenApp = () => {
+    if (session) {
+      navigate('dashboard');
+    } else {
+      setPendingRoute('dashboard');
+      navigate('login');
+    }
+  };
+
+  const handleSignIn = (userSession) => {
+    try {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(userSession));
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+    setSession(userSession);
+    navigate(pendingRoute || 'dashboard');
+  };
+
+  const handleLogout = () => {
+    try {
+      localStorage.removeItem(AUTH_KEY);
+    } catch {
+      // Ignore storage errors.
+    }
+    setSession(null);
+    setPendingRoute('dashboard');
+    navigate('login');
+  };
+
+  if (booting) {
+    return <LoadingScreen />;
+  }
+
+  if (route === 'home') {
+    return (
+      <LandingPage
+        isAuthenticated={Boolean(session)}
+        onOpenApp={handleOpenApp}
+      />
+    );
+  }
+
+  if (route === 'login' || !session) {
+    return (
+      <LoginPage
+        onSignIn={handleSignIn}
+        onBackHome={() => navigate('home')}
+      />
+    );
   }
 
   const handleSaveProduct = (product) => {
@@ -110,7 +187,6 @@ export default function App() {
 
   const handleCreateOrder = (order) => {
     setStore((prev) => {
-      // Deduct stock for inventory-linked items when order is placed.
       const deducted = prev.products.map((p) => {
         const match = order.items.find((it) => it.productId === p.id);
         if (!match) return p;
@@ -163,11 +239,12 @@ export default function App() {
   return (
     <div className="flex min-h-screen bg-[#fafafa] text-zinc-950">
       <Sidebar
-        activePage={activePage}
+        activePage={route}
         onNavigate={navigate}
+        onGoHome={() => navigate('home')}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((v) => !v)}
-        onLogout={() => setLoggedOut(true)}
+        onLogout={handleLogout}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
       />
@@ -175,12 +252,16 @@ export default function App() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Mobile Top Bar */}
         <header className="no-print flex items-center justify-between border-b border-zinc-200 bg-black px-4 py-3 text-white lg:hidden">
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => navigate('home')}
+            className="flex items-center gap-2.5"
+          >
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FF6B00]">
               <Brain className="h-4 w-4 text-white" />
             </div>
             <span className="text-base font-black tracking-tight">DukaanBrain</span>
-          </div>
+          </button>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
@@ -192,7 +273,7 @@ export default function App() {
         </header>
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-5 sm:p-8 lg:p-10">
-          {activePage === 'dashboard' && (
+          {route === 'dashboard' && (
             <Dashboard
               store={store}
               onNavigate={navigate}
@@ -200,7 +281,7 @@ export default function App() {
               onResetStore={() => setStore(EMPTY_STORE)}
             />
           )}
-          {activePage === 'inventory' && (
+          {route === 'inventory' && (
             <Inventory
               products={store.products}
               onSaveProduct={handleSaveProduct}
@@ -208,7 +289,7 @@ export default function App() {
               onDeleteProduct={handleDeleteProduct}
             />
           )}
-          {activePage === 'billing' && (
+          {route === 'billing' && (
             <Billing
               invoices={store.invoices}
               onCreateInvoice={handleCreateInvoice}
@@ -216,7 +297,7 @@ export default function App() {
               onDeleteInvoice={handleDeleteInvoice}
             />
           )}
-          {activePage === 'orders' && (
+          {route === 'orders' && (
             <Orders
               orders={store.orders}
               products={store.products}
@@ -226,7 +307,7 @@ export default function App() {
               onDeleteOrder={handleDeleteOrder}
             />
           )}
-          {activePage === 'customers' && (
+          {route === 'customers' && (
             <Customers
               customers={store.customers}
               orders={store.orders}
@@ -234,7 +315,7 @@ export default function App() {
               onDeleteCustomer={handleDeleteCustomer}
             />
           )}
-          {activePage === 'analytics' && <Analytics store={store} />}
+          {route === 'analytics' && <Analytics store={store} />}
         </main>
       </div>
 

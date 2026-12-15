@@ -30,6 +30,7 @@ A kinetic, intelligent operating system for small businesses that digitizes inve
     ├── index.css                  # Tailwind CSS v4 styles
     ├── main.jsx                   # React root mount
     ├── components/
+    │   ├── LoadingScreen.jsx      # Initial branded splash/loader screen
     │   ├── Modal.jsx              # Accessible dialog modal
     │   ├── Sidebar.jsx            # Collapsible dark sidebar navigation
     │   └── VoiceAssistant.jsx     # Floating Voice + Text AI assistant
@@ -42,7 +43,8 @@ A kinetic, intelligent operating system for small businesses that digitizes inve
         ├── Customers.jsx          # Customer directory & spend stats
         ├── Dashboard.jsx          # KPI overview & 7-day revenue chart
         ├── Inventory.jsx          # Product CRUD & low-stock alerts
-        ├── LoginPreview.jsx       # Sign-in screen shown on logout
+        ├── LandingPage.jsx        # Public Dukan.Brain front/landing page
+        ├── LoginPage.jsx          # Welcome to Dukan Brain sign-in / sign-up page
         └── Orders.jsx             # Order management & stock deduction
 ```
 

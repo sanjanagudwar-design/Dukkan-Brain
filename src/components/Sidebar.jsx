@@ -24,6 +24,7 @@ export const NAV_ITEMS = [
 export default function Sidebar({
   activePage,
   onNavigate,
+  onGoHome,
   collapsed,
   onToggleCollapse,
   onLogout,
@@ -52,7 +53,15 @@ export default function Sidebar({
       >
         {/* Brand Header */}
         <div className="flex items-center justify-between px-4 py-5">
-          <div className="flex items-center gap-3 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => {
+              onGoHome?.();
+              onCloseMobile?.();
+            }}
+            className="flex items-center gap-3 overflow-hidden text-left transition hover:opacity-90"
+            title="Back to Home"
+          >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FF6B00] text-white shadow-md">
               <Brain className="h-5 w-5" />
             </div>
@@ -61,7 +70,7 @@ export default function Sidebar({
                 DukaanBrain
               </span>
             )}
-          </div>
+          </button>
           <button
             type="button"
             onClick={onCloseMobile}
