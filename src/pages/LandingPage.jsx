@@ -52,7 +52,7 @@ const FEATURES = [
   },
 ];
 
-export default function LandingPage({ isAuthenticated, onOpenApp }) {
+export default function LandingPage({ isAuthenticated, onOpenApp, onOpenTour }) {
   return (
     <div className="min-h-screen bg-white text-zinc-950">
       {/* Top Navbar */}
@@ -67,14 +67,23 @@ export default function LandingPage({ isAuthenticated, onOpenApp }) {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenApp}
-            className="inline-flex items-center gap-2 rounded-2xl bg-[#FF6B00] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600"
-          >
-            {isAuthenticated ? 'Open App' : 'Open App'}
-            <ArrowRight className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenTour}
+              className="rounded-2xl border border-zinc-200 bg-white px-4 py-2.5 text-sm font-bold text-zinc-800 transition hover:bg-zinc-50"
+            >
+              Platform Tour
+            </button>
+            <button
+              type="button"
+              onClick={onOpenApp}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#FF6B00] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-600"
+            >
+              {isAuthenticated ? 'Open App' : 'Open App'}
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -96,7 +105,7 @@ export default function LandingPage({ isAuthenticated, onOpenApp }) {
           with an AI voice assistant that speaks Hindi, Marathi &amp; English.
         </p>
 
-        <div className="mt-9 flex justify-center">
+        <div className="mt-9 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={onOpenApp}
@@ -104,6 +113,13 @@ export default function LandingPage({ isAuthenticated, onOpenApp }) {
           >
             Get Started Free
             <ArrowRight className="h-5 w-5" />
+          </button>
+          <button
+            type="button"
+            onClick={onOpenTour}
+            className="inline-flex items-center gap-2 rounded-2xl border border-zinc-200 bg-white px-6 py-4 text-base font-bold text-zinc-900 transition hover:bg-zinc-50"
+          >
+            Interactive Demo &amp; Tour
           </button>
         </div>
 

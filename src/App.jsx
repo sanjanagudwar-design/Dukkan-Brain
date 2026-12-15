@@ -6,6 +6,7 @@ import QuickActions from './components/QuickActions';
 import LoadingScreen from './components/LoadingScreen';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
+import PlatformTour from './pages/PlatformTour';
 import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
 import Billing from './pages/Billing';
@@ -35,6 +36,7 @@ function getRouteFromHash() {
   const clean = window.location.hash.replace(/^#\/?/, '').toLowerCase();
   if (!clean || clean === 'home') return 'home';
   if (clean === 'login') return 'login';
+  if (clean === 'tour' || clean === 'demo') return 'tour';
   const valid = NAV_ITEMS.some((item) => item.id === clean);
   return valid ? clean : 'home';
 }
@@ -75,6 +77,8 @@ export default function App() {
       document.title = 'Dukan Brain';
     } else if (route === 'login') {
       document.title = 'Sign In | Dukan Brain';
+    } else if (route === 'tour') {
+      document.title = 'Platform Tour & Demo | Dukan Brain';
     } else {
       const current = NAV_ITEMS.find((n) => n.id === route);
       document.title = current ? `${current.label} | Dukan Brain` : 'Dukan Brain';
@@ -125,6 +129,28 @@ export default function App() {
     navigate('login');
   };
 
+  const handleStartDemo = (targetPage = 'dashboard') => {
+    const demoSession = {
+      email: 'demo@dukanbrain.app',
+      signedInAt: new Date().toISOString(),
+    };
+    try {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(demoSession));
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+    setSession(demoSession);
+    if (
+      store.products.length === 0 &&
+      store.orders.length === 0 &&
+      store.customers.length === 0 &&
+      (store.udhaari || []).length === 0
+    ) {
+      setStore(createDemoStore());
+    }
+    navigate(targetPage);
+  };
+
   if (booting) {
     return <LoadingScreen />;
   }
@@ -134,6 +160,17 @@ export default function App() {
       <LandingPage
         isAuthenticated={Boolean(session)}
         onOpenApp={handleOpenApp}
+        onOpenTour={() => navigate('tour')}
+      />
+    );
+  }
+
+  if (route === 'tour') {
+    return (
+      <PlatformTour
+        onStartDemo={handleStartDemo}
+        onGoLogin={() => navigate('login')}
+        onBackHome={() => navigate('home')}
       />
     );
   }
